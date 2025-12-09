@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Deming V4 Multi-Cloud AI (Gemini UI)</title>
+    <style>
+        body { 
+            font-family: 'Google Sans', Arial, sans-serif; 
+            margin: 0; 
+            display: flex; 
+            background-color: #f0f4f9; 
+            color: #3c4043;
+            height: 100vh; 
+            overflow: hidden; /* Prevent body scroll */
+        }
+        
+        /* --- 1. LEFT FRAME (COLLAPSIBLE SIDEBAR) --- */
+        #sidebar {
+            width: 250px;
+            min-width: 50px; /* Min width for collapsed state */
+            background-color: #ffffff;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            transition: width 0.3s ease-in-out;
+            padding: 15px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        #sidebar.collapsed {
+            width: 50px;
+            padding: 0;
+        }
+
+        #sidebar h2, #sidebar nav {
+            opacity: 1;
+            transition: opacity 0.3s ease-in-out;
+        }
+        #sidebar.collapsed h2, #sidebar.collapsed nav {
+            opacity: 0;
+            display: none;
+        }
+        
+        #toggle-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 10px;
+            display: block;
+            margin-bottom: 10px;
+            color: #5f6368;
+        }
+
+        .master-link {
+            display: block;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #5f6368;
+            border-radius: 4px;
+        }
+        .master-link:hover {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+        }
+        
+        /* --- 2. RIGHT FRAME (MAIN CHAT AREA) --- */
+        #main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: hidden;
+        }
+
+        #chat-history {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px 20px;
+        }
+        
+        .chat-container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        
+        /* Input area styling */
+        #input-area {
+            max-width: 760px;
+            margin: 0 auto 20px auto;
+            padding: 15px;
+            background: #fff;
+            border-radius: 25px;
+            box-shadow: 0 1px 3px rgba(60,64,67,.3);
+            display: flex;
+            align-items: center;
+        }
+        #queryInput { 
+            flex-grow: 1;
+            border: none;
+            padding: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+        #send-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #4285f4;
+            font-size: 24px;
+        }
+        
+        /* Chat bubble styling */
+        .user-message, .ai-message {
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+        .user-message {
+            background-color: #d1e3ff;
+            align-self: flex-end;
+            margin-left: auto;
+            text-align: right;
+        }
+        .ai-message {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            margin-right: auto;
+        }
+        .message-source {
+            font-size: 0.8em;
+            color: #777;
+            margin-top: 5px;
+            text-align: left;
+        }
+        .error-message {
+             background-color: #fbe6e6;
+             border-left: 5px solid #ea4335;
+             color: #ea4335;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4285f4;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 5px 0;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="sidebar">
+        <button id="toggle-button" onclick="toggleSidebar()">☰</button>
+        <h2 id="sidebar-title">Deming V4 AI</h2>
+        <nav>
+            <p style="font-weight: bold; margin-top: 15px;">Master Data Links</p>
+            <a href="#" class="master-link" onclick="displayInfo('OEE'); return false;">📊 OEE/OLE Metrics</a>
+            <a href="#" class="master-link" onclick="displayInfo('DEMAND'); return false;">📈 Demand Planning</a>
+            <a href="#" class="master-link" onclick="displayInfo('QUALITY'); return false;">🧪 Quality Data</a>
+            <a href="#" class="master-link" onclick="displayInfo('CMMS'); return false;">🛠️ CMMS/Maintenance</a>
+            <a href="#" class="master-link" onclick="displayInfo('FINANCE'); return false;">💰 Financial KPIs</a>
+        </nav>
+    </div>
+
+    <div id="main-content">
+        <div id="chat-history" class="chat-container">
+            <div class="ai-message">
+                Hello! I am the Deming V4 Multi-Cloud AI, powered by **Gemini**. Ask me any question about OEE, Quality CAPA, or CI Cost Analysis.
+            </div>
+            </div>
+
+        <div id="input-area">
+            <input type="text" id="queryInput" placeholder="Ask a question..." onkeydown="if(event.key === 'Enter') sendQuery()">
+            <button id="send-button" onclick="sendQuery()">▶️</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Sidebar Management ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const title = document.getElementById('sidebar-title');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        function displayInfo(topic) {
+            alert(`Navigating to ${topic} data. In a full production app, this would open the detailed data table page.`);
+        }
+        
+        // --- Chat Logic ---
+        
+        function appendMessage(sender, text, source = null) {
+            const chatHistory = document.getElementById('chat-history');
+            const messageDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                messageDiv.className = 'user-message';
+                messageDiv.innerHTML = text;
+            } else {
+                messageDiv.className = 'ai-message';
+                messageDiv.innerHTML = `<strong>AI Diagnostic:</strong>\n${text}`;
+                if (source && source !== 'LLM_PANDAS_AGENT') {
+                     messageDiv.innerHTML += `<div class="message-source">Source: ${source}</div>`;
+                }
+                if (text.includes('ERROR') || text.includes('failed')) {
+                    messageDiv.classList.add('error-message');
+                }
+            }
+            chatHistory.appendChild(messageDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight; // Auto-scroll to bottom
+        }
+
+        async function sendQuery() {
+            const queryInput = document.getElementById('queryInput');
+            const query = queryInput.value.trim();
+            if (!query) return;
+
+            // 1. Append user message and clear input
+            appendMessage('user', query);
+            queryInput.value = '';
+
+            // 2. Append loading spinner
+            const chatHistory = document.getElementById('chat-history');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'ai-message';
+            loadingDiv.innerHTML = '<div class="spinner"></div> Thinking...';
+            chatHistory.appendChild(loadingDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            try {
+                // 3. Send query to FastAPI API
+                const apiResponse = await fetch('/api/diagnose', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await apiResponse.json();
+
+                // 4. Remove spinner
+                chatHistory.removeChild(loadingDiv);
+
+                // 5. Append AI response
+                if (data.status === "SUCCESS") {
+                    appendMessage('ai', data.result, data.source);
+                } else {
+                    const errorMessage = `ERROR (${data.source}): ${data.result}`;
+                    appendMessage('ai', errorMessage);
+                }
+
+            } catch (error) {
+                // 4. Remove spinner
+                chatHistory.removeChild(loadingDiv);
+                
+                // 5. Append fatal error
+                appendMessage('ai', `FATAL CONNECTION ERROR: API endpoint not reached. ${error}`, 'API_CONNECTION');
+            }
+        }
+    </script>
+</body>
+</html>

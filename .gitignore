@@ -1,0 +1,9 @@
+# Python environment files
+venv_gcp/
+__pycache__/
+
+# Environment variables (CRUCIAL!)
+deming_env.env
+
+# Operating system files
+.DS_Store

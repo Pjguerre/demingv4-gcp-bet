@@ -1,0 +1,15 @@
+# Removed Streamlit for Scalability and Cost Control
+pandas
+numpy
+sqlalchemy
+psycopg2-binary
+python-dotenv
+
+# New Scalable Backend
+fastapi
+uvicorn[standard]
+jinja2 # For serving HTML templates
+
+# Gemini AI Integration
+google-genai 
+langchain-google-genai
